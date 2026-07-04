@@ -90,13 +90,13 @@ IBM Sample Datasets/
 
 | Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
 |---|---|---|---|---|---|
-| Logistic Regression | — | — | — | — | — |
-| Decision Tree | — | — | — | — | — |
-| Random Forest | — | — | — | — | — |
-| KNN | — | — | — | — | — |
-| Voting Classifier (LR + RF + KNN) | — | — | — | — | — |
+| Logistic Regression | 0.721 | 0.485 | 0.781 | 0.598 | 0.829 |
+| Decision Tree | 0.721 | 0.476 | 0.495 | 0.485 | 0.649 |
+| Random Forest | 0.785 | 0.618 | 0.497 | 0.551 | 0.814 |
+| KNN | 0.747 | 0.524 | 0.532 | 0.528 | 0.768 |
+| Voting Classifier (LR + RF + KNN) | 0.768 | 0.556 | 0.620 | 0.587 | 0.821 |
 
-> Run the notebook to populate the results table above. A confusion matrix for the best-performing model (Random Forest) is also generated.
+> Metrics are on the held-out 20% test set (stratified split, `random_state=42`). **Logistic Regression** achieves the highest ROC-AUC (0.829) and recall (0.781) — valuable for catching at-risk customers — while **Random Forest** has the best overall accuracy (0.785). A confusion matrix for Random Forest is also generated in the notebook.
 
 ---
 
