@@ -52,10 +52,11 @@ The two halves answer different questions. The models answer *"is this customer 
 .
 ├── Telco Customer Churn Prediction.ipynb   # Python analysis & modelling
 ├── Telco-Customer-Churn.csv                # Raw dataset
-├── Telco Churn.pbix                        # Power BI report
-├── docs/
-│   ├── powerbi-overview.png                # Report page 1
-│   └── powerbi-who-leaves.png              # Report page 2
+├── telco_churn_dashboard.pbix              # Power BI report
+├── Overview.png                            # Report screenshot — page 1
+├── wholeaves.png                           # Report screenshot — page 2
+├── requirements.txt
+├── LICENSE
 └── README.md
 ```
 
@@ -116,19 +117,19 @@ The two halves answer different questions. The models answer *"is this customer 
 
 ## Part 2 — Power BI Report
 
-`Telco Churn.pbix` — a two-page interactive report built on the same dataset.
+`telco_churn_dashboard.pbix` — a two-page interactive report built on the same dataset.
 
 ### Page 1 — Overview
 
-![Power BI overview page](docs/powerbi-overview.png)
+![Power BI overview page](Overview.png)
 
 Four KPI cards, four churn-rate breakdowns with a 26.5% population reference line, and cross-filtering slicers on contract, internet service and senior-citizen status.
 
 ### Page 2 — Who Leaves
 
-![Power BI detail page](docs/powerbi-who-leaves.png)
+![Power BI detail page](wholeaves.png)
 
-A conditionally-formatted matrix of contract × internet service, a customer-level detail table, and a scatter of tenure against monthly charges coloured by churn.
+A conditionally-formatted matrix of contract × internet service — where the worst cell, month-to-month on fibre, reaches 54.6% — a customer-level detail table, and a scatter of tenure against monthly charges coloured by churn. The scatter shows the risk as a gradient rather than a clean segment boundary.
 
 ### Data preparation (Power Query)
 
@@ -253,6 +254,6 @@ The Power BI report requires **Power BI Desktop** (free, Windows only).
 ### Power BI report
 
 1. Install [Power BI Desktop](https://powerbi.microsoft.com/desktop/) (free).
-2. Open `Telco Churn.pbix`.
+2. Open `telco_churn_dashboard.pbix`.
 3. If the data source path needs updating: **Home → Transform data → Data source settings** and point it at your local copy of `Telco-Customer-Churn.csv`.
 4. The Applied Steps pane in Power Query shows every cleaning step, and `_Measures` holds all DAX.
