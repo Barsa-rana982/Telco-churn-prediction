@@ -1,6 +1,6 @@
-# Telco Customer Churn Prediction
+# Telco Customer Churn — Prediction & Power BI Report
 
-An end-to-end machine learning project that predicts customer churn for a telecommunications company using the IBM Telco Customer Churn dataset.
+An end-to-end analysis of customer churn for a telecommunications company using the IBM Telco Customer Churn dataset, covering both **predictive modelling in Python** and a **business-facing Power BI report**.
 
 ---
 
@@ -9,9 +9,10 @@ An end-to-end machine learning project that predicts customer churn for a teleco
 - [Overview](#overview)
 - [Dataset](#dataset)
 - [Project Structure](#project-structure)
-- [Workflow](#workflow)
+- [Part 1 — Python: Workflow](#part-1--python-workflow)
+- [Part 1 — Models & Evaluation](#part-1--models--evaluation)
+- [Part 2 — Power BI Report](#part-2--power-bi-report)
 - [Key Findings](#key-findings)
-- [Models & Evaluation](#models--evaluation)
 - [Dependencies](#dependencies)
 - [Getting Started](#getting-started)
 
@@ -19,7 +20,12 @@ An end-to-end machine learning project that predicts customer churn for a teleco
 
 ## Overview
 
-Customer churn — when a customer stops using a service — is a critical business problem in the telecom industry. This project builds and evaluates classification models to identify at-risk customers before they leave, enabling proactive retention strategies.
+Customer churn — when a customer stops using a service — is a critical business problem in the telecom industry. This project approaches it from two directions:
+
+1. **Prediction** — classification models that identify at-risk customers before they leave.
+2. **Explanation** — an interactive Power BI report that shows *which* segments are leaving and what that costs, so the finding can be acted on by people who don't read notebooks.
+
+The two halves answer different questions. The models answer *"is this customer likely to leave?"*. The report answers *"where should we spend the retention budget?"*.
 
 ---
 
@@ -29,25 +35,33 @@ Customer churn — when a customer stops using a service — is a critical busin
 |---|---|
 | Source | IBM Sample Dataset |
 | File | `Telco-Customer-Churn.csv` |
-| Records | ~7,043 customers |
+| Records | 7,043 customers |
+| Columns | 21 (18 categorical, 3 numeric) |
 | Target | `Churn` (Yes / No) |
+| Grain | One row per customer — a **snapshot**, not a time series |
 
 **Features include:** customer demographics, account information (tenure, contract type, billing method), and subscribed services (phone, internet, streaming, etc.).
+
+> **Limitation worth stating up front:** there is no date column in this dataset. Every figure here is a single point-in-time snapshot. Nothing in this project is a trend, and any "churn over time" chart built on this data would be fabricated.
 
 ---
 
 ## Project Structure
 
 ```
-IBM Sample Datasets/
-├── Telco Customer Churn Prediction.ipynb   # Main analysis notebook
+.
+├── Telco Customer Churn Prediction.ipynb   # Python analysis & modelling
 ├── Telco-Customer-Churn.csv                # Raw dataset
-└── README.md                               # This file
+├── Telco Churn.pbix                        # Power BI report
+├── docs/
+│   ├── powerbi-overview.png                # Report page 1
+│   └── powerbi-who-leaves.png              # Report page 2
+└── README.md
 ```
 
 ---
 
-## Workflow
+## Part 1 — Python: Workflow
 
 ### 1. Load & Inspect Data
 - Loaded dataset with `pandas`
@@ -65,7 +79,7 @@ IBM Sample Datasets/
 
 | Question | Insight |
 |---|---|
-| Q1: Churn distribution | ~26.5% of customers churned |
+| Q1: Churn distribution | 26.5% of customers churned |
 | Q2: Contract type vs churn | Month-to-month customers churn most |
 | Q3: Internet service vs churn | Fiber optic customers show highest churn |
 | Q4: Gender vs churn | Minimal difference between male and female |
@@ -76,8 +90,8 @@ IBM Sample Datasets/
 
 | Test | Variables | Result |
 |---|---|---|
-| **Chi-Square** (independence) | Contract type vs Churn | p < 0.05 → Significant relationship; month-to-month drives churn |
-| **Welch's T-Test** | MonthlyCharges vs Churn status | p < 0.05 → Churned customers pay significantly higher monthly charges |
+| **Chi-Square** (independence) | Contract type vs Churn | p < 0.05 → significant relationship; month-to-month drives churn |
+| **Welch's T-Test** | MonthlyCharges vs Churn status | p < 0.05 → churned customers pay significantly higher monthly charges |
 
 ### 5. Predictive Modeling
 - 80/20 stratified train/test split
@@ -86,17 +100,118 @@ IBM Sample Datasets/
 
 ---
 
-## Models & Evaluation
+## Part 1 — Models & Evaluation
 
 | Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
 |---|---|---|---|---|---|
-| Logistic Regression | 0.721 | 0.485 | 0.781 | 0.598 | 0.829 |
+| Logistic Regression | 0.721 | 0.485 | 0.781 | 0.598 | **0.829** |
 | Decision Tree | 0.721 | 0.476 | 0.495 | 0.485 | 0.649 |
-| Random Forest | 0.785 | 0.618 | 0.497 | 0.551 | 0.814 |
+| Random Forest | **0.785** | 0.618 | 0.497 | 0.551 | 0.814 |
 | KNN | 0.747 | 0.524 | 0.532 | 0.528 | 0.768 |
 | Voting Classifier (LR + RF + KNN) | 0.768 | 0.556 | 0.620 | 0.587 | 0.821 |
 
-> Metrics are on the held-out 20% test set (stratified split, `random_state=42`). **Logistic Regression** achieves the highest ROC-AUC (0.829) and recall (0.781) — valuable for catching at-risk customers — while **Random Forest** has the best overall accuracy (0.785). A confusion matrix for Random Forest is also generated in the notebook.
+> Metrics are on the held-out 20% test set (stratified split, `random_state=42`). **Logistic Regression** achieves the highest ROC-AUC (0.829) and recall (0.781) — valuable for catching at-risk customers, since a missed churner costs more than a wasted retention call — while **Random Forest** has the best overall accuracy (0.785). A confusion matrix for Random Forest is also generated in the notebook.
+
+---
+
+## Part 2 — Power BI Report
+
+`Telco Churn.pbix` — a two-page interactive report built on the same dataset.
+
+### Page 1 — Overview
+
+![Power BI overview page](docs/powerbi-overview.png)
+
+Four KPI cards, four churn-rate breakdowns with a 26.5% population reference line, and cross-filtering slicers on contract, internet service and senior-citizen status.
+
+### Page 2 — Who Leaves
+
+![Power BI detail page](docs/powerbi-who-leaves.png)
+
+A conditionally-formatted matrix of contract × internet service, a customer-level detail table, and a scatter of tenure against monthly charges coloured by churn.
+
+### Data preparation (Power Query)
+
+All cleaning is done as recorded, repeatable steps rather than manual edits, so the report refreshes cleanly when the source file changes.
+
+| Issue found | Decision | Reasoning |
+|---|---|---|
+| `TotalCharges` had 11 blank values and imported as text | Replaced blanks with `0`, then typed as decimal | Every blank belongs to a customer with `tenure = 0` — signed up, not yet billed. Zero is the true value; an average would invent revenue |
+| `SeniorCitizen` stored as 0/1 | Converted to Yes/No, original column removed | A 0/1 column can be silently summed by a visual, producing a meaningless number |
+| Six service columns used three values (`Yes` / `No` / `No internet service`) | Collapsed to Yes/No | The third state is already captured by `InternetService = "No"`; leaving it splits every bar chart into three bars instead of two |
+| Tenure needed grouping | Added `Tenure Band` plus a hidden integer sort column | Text bands sort alphabetically — "13–24" would appear before "0–12" without an explicit sort order |
+| Numeric columns defaulted to Sum | Set to *Don't summarize*; aggregation chosen per visual | Prevents `SUM(tenure)` = 227,900 months appearing on a chart as if it meant something |
+
+> **Note on a deliberate difference:** the notebook **drops** the 11 rows with missing `TotalCharges`; the Power BI model **keeps** them with a value of 0. Dropping is defensible for modelling (those rows carry no billing history to learn from), but a business report that silently loses 11 real customers is not. The two artefacts therefore differ by 11 rows, on purpose.
+
+### DAX measures
+
+```dax
+Total Customers    = DISTINCTCOUNT(Customers[Customer ID])
+Churned Customers  = SUM(Customers[Churn Flag])
+Churn Rate         = DIVIDE([Churned Customers], [Total Customers], 0)
+Monthly Revenue    = SUM(Customers[Monthly Charges])
+Revenue at Risk    = CALCULATE([Monthly Revenue], Customers[Churn] = "Yes")
+Avg Tenure         = AVERAGE(Customers[Tenure Months])
+Overall Churn Rate = CALCULATE([Churn Rate], ALL(Customers))
+```
+
+`Overall Churn Rate` uses `ALL()` to strip the visual's filters, giving a fixed 26.5% population benchmark. It drives the reference line on the contract chart, so every bar is read against the population rather than only against its neighbours.
+
+### Validation
+
+The report was checked against values computed independently from the source CSV before being considered finished:
+
+| Check | Expected | Report |
+|---|---|---|
+| Total customers | 7,043 | ✅ |
+| Churned customers | 1,869 | ✅ |
+| Churn rate | 26.54% | ✅ |
+| Monthly revenue | $456,116.60 | ✅ |
+| Revenue at risk | $139,130.85 | ✅ |
+| Avg tenure — churned | 18.0 months | ✅ |
+| Avg tenure — retained | 37.6 months | ✅ |
+
+---
+
+## Key Findings
+
+**1. Contract type is the dominant driver.**
+
+| Contract | Churn rate | Customers |
+|---|---|---|
+| Month-to-month | 42.7% | 3,875 |
+| One year | 11.3% | 1,473 |
+| Two year | 2.8% | 1,695 |
+
+Month-to-month customers churn at **15× the rate** of two-year contracts, and they are 55% of the customer base.
+
+**2. Risk is concentrated in the first year.**
+
+| Tenure | Churn rate | Customers |
+|---|---|---|
+| 0–12 months | 47.4% | 2,186 |
+| 13–24 months | 28.7% | 1,024 |
+| 25–48 months | 20.4% | 1,594 |
+| 49–72 months | 9.5% | 2,239 |
+
+Nearly half of all customers in their first year leave. Retention effort spent after month 24 is spent on the wrong people.
+
+**3. The compound segment is where the money is.**
+
+Month-to-month **+** fibre optic **+** electronic check = **1,307 customers churning at 60.4%**. That is 19% of the customer base producing a disproportionate share of the loss. Churn overall puts **$139,130.85 of monthly revenue at risk — 30.5% of total monthly revenue** — because churners pay more on average ($74.44) than customers who stay ($61.27).
+
+**4. Correlation is not causation here.**
+
+Electronic check shows the highest churn of any payment method (45.3%), but it is almost certainly a *marker* for month-to-month customers rather than a cause. Customers who haven't committed to a contract also tend not to commit to automatic payment. The actionable lever is the contract, not the payment method.
+
+**5. Some variables carry no signal.**
+
+Gender splits 26.9% (female) vs 26.2% (male) — effectively no difference. It is deliberately excluded from the report rather than shown as a flat chart, since a visual that says nothing still costs the reader attention.
+
+### Recommendation
+
+Target month-to-month fibre customers within their first 12 months with contract-conversion offers. Moving even a fifth of the highest-risk 1,307 customers onto annual contracts would protect roughly **$28,000 of monthly revenue**, based on the observed churn differential between contract types.
 
 ---
 
@@ -117,9 +232,13 @@ Install all dependencies:
 pip install pandas numpy matplotlib seaborn scipy scikit-learn
 ```
 
+The Power BI report requires **Power BI Desktop** (free, Windows only).
+
 ---
 
 ## Getting Started
+
+### Python analysis
 
 1. **Clone / download** this repository.
 2. Ensure `Telco-Customer-Churn.csv` is in the same folder as the notebook.
@@ -130,3 +249,10 @@ pip install pandas numpy matplotlib seaborn scipy scikit-learn
    ```
 4. Install dependencies (see above).
 5. Open `Telco Customer Churn Prediction.ipynb` in VS Code or JupyterLab and run all cells top-to-bottom.
+
+### Power BI report
+
+1. Install [Power BI Desktop](https://powerbi.microsoft.com/desktop/) (free).
+2. Open `Telco Churn.pbix`.
+3. If the data source path needs updating: **Home → Transform data → Data source settings** and point it at your local copy of `Telco-Customer-Churn.csv`.
+4. The Applied Steps pane in Power Query shows every cleaning step, and `_Measures` holds all DAX.
