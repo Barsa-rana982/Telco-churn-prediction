@@ -157,6 +157,8 @@ Avg Tenure         = AVERAGE(Customers[Tenure Months])
 Overall Churn Rate = CALCULATE([Churn Rate], ALL(Customers))
 ```
 
+`Revenue at Risk` is the measure's name in the report, but it sums the monthly charges of customers who have **already churned**, so read it as monthly revenue lost.
+
 `Overall Churn Rate` uses `ALL()` to strip the visual's filters, giving a fixed 26.5% population benchmark. It drives the reference line on the contract chart, so every bar is read against the population rather than only against its neighbours.
 
 ### Validation
@@ -200,7 +202,7 @@ Nearly half of all customers in their first year leave. Retention effort spent a
 
 **3. The compound segment is where the money is.**
 
-Month-to-month **+** fibre optic **+** electronic check = **1,307 customers churning at 60.4%**. That is 19% of the customer base producing a disproportionate share of the loss. Churn overall puts **$139,130.85 of monthly revenue at risk — 30.5% of total monthly revenue** — because churners pay more on average ($74.44) than customers who stay ($61.27).
+Month-to-month **+** fibre optic **+** electronic check = **1,307 customers churning at 60.4%**. That is 19% of the customer base producing a disproportionate share of the loss. Across all 1,869 churned customers, **$139,130.85 of monthly revenue was lost — 30.5% of total monthly revenue**. That share is higher than the 26.5% churn rate because churners pay more on average ($74.44) than customers who stay ($61.27).
 
 **4. Correlation is not causation here.**
 
@@ -212,7 +214,7 @@ Gender splits 26.9% (female) vs 26.2% (male) — effectively no difference. It i
 
 ### Recommendation
 
-Target month-to-month fibre customers within their first 12 months with contract-conversion offers. Moving even a fifth of the highest-risk 1,307 customers onto annual contracts would protect roughly **$28,000 of monthly revenue**, based on the observed churn differential between contract types.
+Target month-to-month fibre customers within their first 12 months with contract-conversion offers. Moving even a fifth of the highest-risk 1,307 customers onto annual contracts would protect roughly **$11,000 of monthly revenue** (261 customers × the 49-point gap between 60.4% and the 11.3% one-year churn rate × $87.18 average monthly charge). This is an upper-end estimate: it assumes the contract itself causes customers to stay, which this snapshot data cannot prove.
 
 ---
 
