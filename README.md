@@ -149,16 +149,16 @@ All cleaning is done as recorded, repeatable steps rather than manual edits, so 
 ### DAX measures
 
 ```dax
-Total Customers    = DISTINCTCOUNT(Customers[Customer ID])
-Churned Customers  = SUM(Customers[Churn Flag])
-Churn Rate         = DIVIDE([Churned Customers], [Total Customers], 0)
-Monthly Revenue    = SUM(Customers[Monthly Charges])
-Revenue at Risk    = CALCULATE([Monthly Revenue], Customers[Churn] = "Yes")
-Avg Tenure         = AVERAGE(Customers[Tenure Months])
-Overall Churn Rate = CALCULATE([Churn Rate], ALL(Customers))
+Total Customers      = DISTINCTCOUNT(Customers[Customer ID])
+Churned Customers    = SUM(Customers[Churn Flag])
+Churn Rate           = DIVIDE([Churned Customers], [Total Customers], 0)
+Monthly Revenue      = SUM(Customers[Monthly Charges])
+Monthly Revenue Lost = CALCULATE([Monthly Revenue], Customers[Churn] = "Yes")
+Avg Tenure           = AVERAGE(Customers[Tenure Months])
+Overall Churn Rate   = CALCULATE([Churn Rate], ALL(Customers))
 ```
 
-`Revenue at Risk` sums the monthly charges of customers who have **already churned**, so the report card labels it **Monthly Revenue Lost**.
+`Monthly Revenue Lost` sums the monthly charges of customers who have **already churned**. It is money already gone, not a forecast.
 
 `Overall Churn Rate` uses `ALL()` to strip the visual's filters, giving a fixed 26.5% population benchmark. It drives the reference line on the contract chart, so every bar is read against the population rather than only against its neighbours.
 
