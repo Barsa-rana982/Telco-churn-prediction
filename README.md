@@ -123,13 +123,13 @@ The two halves answer different questions. The models answer *"is this customer 
 
 ![Power BI overview page](Overview.png)
 
-Four KPI cards, four churn-rate breakdowns with a 26.5% population reference line, and cross-filtering slicers on contract, internet service and senior-citizen status.
+Four KPI cards, four churn-rate breakdowns with the values shown on the bars, a labelled 26.5% overall-average line on the contract chart, and cross-filtering slicers on contract, internet service and senior-citizen status.
 
 ### Page 2 — Who Leaves
 
 ![Power BI detail page](wholeaves.png)
 
-A conditionally-formatted matrix of contract × internet service — where the worst cell, month-to-month on fibre, reaches 54.6% — a customer-level detail table, and a scatter of tenure against monthly charges coloured by churn. The scatter shows the risk as a gradient rather than a clean segment boundary.
+A conditionally-formatted matrix of contract × internet service — where the worst cell, month-to-month on fibre, reaches 54.6% — a customer-level detail table, and a scatter of tenure against monthly charges coloured by whether the customer left, titled with its finding: *Newer customers with higher bills leave more*. The scatter shows the risk as a gradient rather than a clean segment boundary.
 
 ### Data preparation (Power Query)
 
@@ -139,7 +139,8 @@ All cleaning is done as recorded, repeatable steps rather than manual edits, so 
 |---|---|---|
 | `TotalCharges` had 11 blank values and imported as text | Replaced blanks with `0`, then typed as decimal | Every blank belongs to a customer with `tenure = 0` — signed up, not yet billed. Zero is the true value; an average would invent revenue |
 | `SeniorCitizen` stored as 0/1 | Converted to Yes/No, original column removed | A 0/1 column can be silently summed by a visual, producing a meaningless number |
-| Six service columns used three values (`Yes` / `No` / `No internet service`) | Collapsed to Yes/No | The third state is already captured by `InternetService = "No"`; leaving it splits every bar chart into three bars instead of two |
+| Six service columns used three values (`Yes` / `No` / `No internet service`) | Collapsed to Yes/No | The third state is already captured by `InternetService = "No Internet"`; leaving it splits every bar chart into three bars instead of two |
+| `InternetService` used a bare `No` | Replaced with `No Internet` | On a chart or table heading, "No" on its own doesn't tell the reader what is missing |
 | Tenure needed grouping | Added `Tenure Band` plus a hidden integer sort column | Text bands sort alphabetically — "13–24" would appear before "0–12" without an explicit sort order |
 | Numeric columns defaulted to Sum | Set to *Don't summarize*; aggregation chosen per visual | Prevents `SUM(tenure)` = 227,900 months appearing on a chart as if it meant something |
 
@@ -157,7 +158,7 @@ Avg Tenure         = AVERAGE(Customers[Tenure Months])
 Overall Churn Rate = CALCULATE([Churn Rate], ALL(Customers))
 ```
 
-`Revenue at Risk` is the measure's name in the report, but it sums the monthly charges of customers who have **already churned**, so read it as monthly revenue lost.
+`Revenue at Risk` sums the monthly charges of customers who have **already churned**, so the report card labels it **Monthly Revenue Lost**.
 
 `Overall Churn Rate` uses `ALL()` to strip the visual's filters, giving a fixed 26.5% population benchmark. It drives the reference line on the contract chart, so every bar is read against the population rather than only against its neighbours.
 
@@ -171,7 +172,7 @@ The report was checked against values computed independently from the source CSV
 | Churned customers | 1,869 | ✅ |
 | Churn rate | 26.54% | ✅ |
 | Monthly revenue | $456,116.60 | ✅ |
-| Revenue at risk | $139,130.85 | ✅ |
+| Monthly revenue lost | $139,130.85 | ✅ |
 | Avg tenure — churned | 18.0 months | ✅ |
 | Avg tenure — retained | 37.6 months | ✅ |
 
